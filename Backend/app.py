@@ -55,12 +55,10 @@ def validate_login(username, password):
                 return True
     return False
 
-# -------------------- Routes -------------------- #
 @app.route('/')
 def home():
-    if 'username' in session:
-        return redirect(url_for('dashboard'))
-    return redirect(url_for('login'))
+    return render_template('homepage.html')
+
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():

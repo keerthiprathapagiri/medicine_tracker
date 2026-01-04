@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicine Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- NAVBAR -->
+<header class="navbar">
+    <div class="nav-container">
+        <div class="logo">💊 ReMedi</div>
+
+        <nav>
+            <ul class="nav-links">
+    <li><a href="{{ url_for('home') }}">Home</a></li>
+
+    {% if 'username' in session %}
+        <li><a href="{{ url_for('add_medicine') }}">Add Medicine</a></li>
+        <li><a href="{{ url_for('view_medicines') }}">View Medicines</a></li>
+        <li><a href="{{ url_for('logout') }}" class="nav-btn logout">Logout</a></li>
+    {% else %}
+        <li><a href="{{ url_for('view_medicines') }}">View Medicines</a></li>
+        <li><a href="{{ url_for('login') }}" class="nav-btn login">Login</a></li>
+        <li><a href="{{ url_for('register') }}" class="nav-btn register">Register</a></li>
+    {% endif %}
+</ul>
+
+        </nav>
+    </div>
+</header>
+
+
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="overlay"></div>
+        <div class="hero-content">
+            <h1>Manage Medicines<br>Safely & Efficiently</h1>
+            <p>Track expiry dates, stock, and availability in one place</p>
+            <a href="{{ url_for('login', next=url_for('add_medicine')) }}" class="btn btn-green">
+    Get Started
+</a>
+
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="how-it-works">
+        <h2>How It Works</h2>
+
+        <div class="steps">
+
+            <div class="step">
+                <div class="icon-circle">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2920/2920277.png" alt="">
+                </div>
+                <p>1. Login / Register</p>
+            </div>
+
+            <div class="step">
+                <div class="icon-circle">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2913/2913136.png" alt="">
+                </div>
+                <p>2. Add Medicine Details</p>
+            </div>
+
+            <div class="step">
+                <div class="icon-circle">
+                    <img src="https://cdn-icons-png.flaticon.com/512/942/942748.png" alt="">
+                </div>
+                <p>3. Track & Manage Stock</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- STATS BAR -->
+    <section class="stats">
+        <div class="stat-box">
+            <p class="stat-number">100%</p>
+            <p class="stat-text">Secure Login</p>
+        </div>
+
+        <div class="stat-box">
+            <p class="stat-number">CSV</p>
+            <p class="stat-text">Data Storage</p>
+        </div>
+
+        <div class="stat-box">
+            <p class="stat-number">Fast</p>
+            <p class="stat-text">Medicine Tracking</p>
+        </div>
+    </section>
+
+</body>
+</html>

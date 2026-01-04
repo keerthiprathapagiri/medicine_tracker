@@ -120,3 +120,229 @@ tr:last-child td {
 .back-link:hover {
     text-decoration: underline;
 }
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+/* NAVBAR */
+.navbar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding: 20px 50px;
+    background: white;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 0;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: 700;
+    color: #0060a8;
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    gap: 40px;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #00305a;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.nav-links a:hover {
+    color: #0077c7;
+}
+
+/* HERO SECTION */
+.hero {
+    position: relative;
+    height: 70vh;
+    background: url("https://images.pexels.com/photos/593451/pexels-photo-593451.jpeg") center/cover no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.overlay {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.35);
+}
+
+.hero-content {
+    position: relative;
+    color: white;
+    z-index: 1;
+}
+
+.hero-content h1 {
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.donate-btn {
+    margin-top: 20px;
+    padding: 15px 30px;
+    background-color: #ff7a00;
+    border: none;
+    color: white;
+    font-size: 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.donate-btn:hover {
+    background: #e36b00;
+}
+
+/* HOW IT WORKS */
+.how-it-works {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.how-it-works h2 {
+    font-size: 36px;
+    margin-bottom: 40px;
+    color: #00305a;
+}
+
+.steps {
+    display: flex;
+    justify-content: center;
+    gap: 60px;
+    flex-wrap: wrap;
+}
+
+.step {
+    text-align: center;
+    width: 200px;
+}
+
+.icon-circle {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: #0ba6a6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: auto;
+}
+
+.icon-circle img {
+    width: 45px;
+}
+
+.step p {
+    margin-top: 15px;
+    font-size: 18px;
+}
+
+/* STATS SECTION */
+.stats {
+    display: flex;
+    justify-content: center;
+    gap: 100px;
+    padding: 30px;
+    background: #a7def4;
+}
+
+.stat-box {
+    text-align: center;
+}
+
+.stat-number {
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.stat-text {
+    font-size: 20px;
+    opacity: 0.9;
+}
+
+/* ---------- NAVBAR ---------- */
+.navbar {
+    background: white;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    padding: 15px 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.nav-container {
+    width: 90%;
+    max-width: 1200px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 1.6em;
+    font-weight: 700;
+    color: #007bff;
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+}
+
+.nav-links li a {
+    text-decoration: none;
+    font-weight: 600;
+    color: #333;
+    padding: 8px 14px;
+    border-radius: 8px;
+    transition: background 0.2s, color 0.2s;
+}
+
+.nav-links li a:hover {
+    background: #f0f6ff;
+    color: #007bff;
+}
+
+/* ---------- BUTTON STYLE LINKS ---------- */
+.nav-btn {
+    color: white !important;
+    padding: 8px 16px;
+    border-radius: 20px;
+}
+
+.nav-btn.login {
+    background: #28a745;
+}
+
+.nav-btn.register {
+    background: #007bff;
+}
+
+.nav-btn.logout {
+    background: #dc3545;
+}
+
+.nav-btn:hover {
+    opacity: 0.9;
+}
