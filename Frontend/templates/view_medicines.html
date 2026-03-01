@@ -109,14 +109,27 @@
                 <th>Expiry Date</th>
                 <th>Stock</th>
                 <th>Status</th>
+                <th>Action</th>
             </tr>
             {% for med in all_meds %}
             <tr>
-                <td>{{ med[0] }}</td>
-                <td>{{ med[1] }}</td>
-                <td>{{ med[2] }}</td>
-                <td class="{% if 'Expired' in med[3] %}status-expired{% elif 'Near' in med[3] %}status-near{% endif %}">
-                    {{ med[3] }}
+                <td>{{ med.name }}</td>
+                <td>{{ med.expiry }}</td>
+                <td>{{ med.stock }}</td>
+                <td>
+                    {% set status = '' %}
+                    {% if med.expiry %}
+                        {# Simple status: expired if date string contains passed date - keep simple here #}
+                        {% set status = 'Available' if med.stock > 0 else 'Out of stock' %}
+                    {% endif %}
+                    {{ status }}
+                </td>
+                <td>
+                    {% if med.stock > 0 %}
+                        <a href="{{ url_for('order_medicine', med_id=med.id) }}">Order</a>
+                    {% else %}
+                        -
+                    {% endif %}
                 </td>
             </tr>
             {% endfor %}

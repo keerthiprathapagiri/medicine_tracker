@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Order Medicine</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="form-container">
+        <h2>Order {{ medicine.name }}</h2>
+        <p>Available stock: {{ medicine.stock }}</p>
+        <form method="POST">
+            <label for="quantity">Quantity:</label>
+            <input type="number" id="quantity" name="quantity" min="1" max="{{ medicine.stock }}" required>
+            <button type="submit" class="btn btn-blue">Place Order</button>
+        </form>
+        <p class="login-link"><a href="{{ url_for('view_medicines') }}">Back to list</a></p>
+    </div>
+</body>
+</html>

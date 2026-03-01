@@ -1,7 +1,9 @@
 from flask import Flask, render_template, request, redirect, url_for, session
-import csv
-import os
+from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
+import os
+from mysql_config import MYSQL_HOST, MYSQL_USER, MYSQL_PASSWORD, MYSQL_PORT
+from urllib.parse import quote_plus
 
 # -------------------- Path Setup -------------------- #
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -14,45 +16,67 @@ app = Flask(
 
 app.secret_key = os.environ.get('SECRET_KEY', 'your_secret_key')
 
+# -------------------- Database Configuration -------------------- #
+_pwd = quote_plus(MYSQL_PASSWORD)
+app.config['SQLALCHEMY_DATABASE_URI'] = f"mysql+mysqlconnector://{MYSQL_USER}:{_pwd}@{MYSQL_HOST}:{MYSQL_PORT}/medicine_tracker"
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))  # Backend folder path
-PROJECT_ROOT = os.path.dirname(BASE_DIR)  # Go up one level
-USER_FILE = os.path.join(BASE_DIR, 'users.csv')
-MEDICINE_FILE = os.path.join(PROJECT_ROOT, 'medicines.csv')
+db = SQLAlchemy(app)
+
+
+# -------------------- Database Models -------------------- #
+class User(db.Model):
+    __tablename__ = 'users'
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(255), unique=True, nullable=False)
+    password = db.Column(db.String(255), nullable=False)
+
+    def __repr__(self):
+        return f'<User {self.username}>'
+
+
+class Medicine(db.Model):
+    __tablename__ = 'medicines'
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(255), nullable=False)
+    expiry = db.Column(db.String(255), nullable=False)
+    stock = db.Column(db.Integer, nullable=False)
+
+    def __repr__(self):
+        return f'<Medicine {self.name}>'
+
+
+class Order(db.Model):
+    __tablename__ = 'orders'
+    id = db.Column(db.Integer, primary_key=True)
+    medicine_id = db.Column(db.Integer, db.ForeignKey('medicines.id'), nullable=False)
+    username = db.Column(db.String(255), nullable=False)
+    quantity = db.Column(db.Integer, nullable=False)
+    timestamp = db.Column(db.DateTime, server_default=db.func.now())
+
+    medicine = db.relationship('Medicine', backref=db.backref('orders', lazy=True))
+
+    def __repr__(self):
+        return f'<Order {self.id} - {self.medicine_id}>'
 
 
 # -------------------- Utility Functions -------------------- #
 def user_exists(username):
-    """Check if a username already exists in the CSV."""
-    if not os.path.exists(USER_FILE):
-        return False
-    with open(USER_FILE, 'r', newline='') as f:
-        reader = csv.reader(f)
-        for row in reader:
-            if len(row) < 2:  # Skip incomplete rows
-                continue
-            if row[0] == username:
-                return True
-    return False
+    """Check if a username already exists in the database."""
+    return User.query.filter_by(username=username).first() is not None
 
 def register_user(username, password):
     """Register a new user with hashed password."""
     hashed_pw = generate_password_hash(password)
-    with open(USER_FILE, 'a', newline='') as f:
-        writer = csv.writer(f)
-        writer.writerow([username, hashed_pw])
+    user = User(username=username, password=hashed_pw)
+    db.session.add(user)
+    db.session.commit()
 
 def validate_login(username, password):
-    """Validate username and password against stored CSV data."""
-    if not os.path.exists(USER_FILE):
-        return False
-    with open(USER_FILE, 'r', newline='') as f:
-        reader = csv.reader(f)
-        for row in reader:
-            if len(row) < 2:
-                continue
-            if row[0] == username and check_password_hash(row[1], password):
-                return True
+    """Validate username and password against stored database data."""
+    user = User.query.filter_by(username=username).first()
+    if user and check_password_hash(user.password, password):
+        return True
     return False
 
 @app.route('/')
@@ -116,11 +140,14 @@ def add_medicine():
         if not name or not expiry or not stock:
             return "All fields are required."
 
-        with open(MEDICINE_FILE, 'a', newline='') as f:
-            writer = csv.writer(f)
-            writer.writerow([name, expiry, stock])
-
-        return redirect(url_for('dashboard'))
+        try:
+            stock = int(stock)
+            medicine = Medicine(name=name, expiry=expiry, stock=stock)
+            db.session.add(medicine)
+            db.session.commit()
+            return redirect(url_for('dashboard'))
+        except ValueError:
+            return "Stock must be a valid number."
 
     return render_template('add_medicine.html')
 
@@ -128,17 +155,42 @@ def add_medicine():
 def view_medicines():
     if 'username' not in session:
         return redirect(url_for('login'))
-
-    all_meds = []
-    if os.path.exists(MEDICINE_FILE):
-        with open(MEDICINE_FILE, 'r', newline='') as f:
-            reader = csv.reader(f)
-            next(reader, None)  # Skip header if exists
-            for row in reader:
-                if row:  # Avoid empty lines
-                    all_meds.append(row)  # Directly add without expiry filter
-
+    all_meds = Medicine.query.all()
+    # pass medicine objects to template so we have ids and fields
     return render_template('view_medicines.html', all_meds=all_meds)
+
+
+@app.route('/order/<int:med_id>', methods=['GET', 'POST'])
+def order_medicine(med_id):
+    if 'username' not in session:
+        return redirect(url_for('login'))
+
+    medicine = Medicine.query.get_or_404(med_id)
+
+    if request.method == 'POST':
+        qty = request.form.get('quantity', '').strip()
+        if not qty:
+            return "Quantity is required."
+        try:
+            qty = int(qty)
+        except ValueError:
+            return "Quantity must be a number."
+
+        if qty <= 0:
+            return "Quantity must be at least 1."
+
+        if qty > medicine.stock:
+            return f"Only {medicine.stock} items available."
+
+        # decrement stock and add order
+        medicine.stock = medicine.stock - qty
+        order = Order(medicine_id=medicine.id, username=session['username'], quantity=qty)
+        db.session.add(order)
+        db.session.commit()
+
+        return redirect(url_for('view_medicines'))
+
+    return render_template('order_medicine.html', medicine=medicine)
 
 
 
